@@ -2217,11 +2217,45 @@ function updateUI() {
         const conteoServicios = {};
         let sumaMontosServicios = 0;
 
-        registrosHoy.forEach(r => {
-            const placa = (r.placa || r.plate || '').toString().toUpperCase().trim().replace(/[\s-]/g, '');
-            const vehiculo = (appData.vehiculosRegistry && placa) ? appData.vehiculosRegistry[placa] : null;
+        const clientesRegistrados = (appData.clientes || []).filter(c => !c.protegido && c.id !== 'cli_general');
 
-            if (vehiculo && (vehiculo.frecuente === true || vehiculo.frecuente === 'true')) {
+        registrosHoy.forEach(r => {
+            const placaRaw = (r.auto || r.placa || r.plate || '').toString().toUpperCase().trim();
+            const placaLimpia = placaRaw.replace(/[\s-]/g, '');
+            const registry = appData.vehiculosRegistry || {};
+            const vehiculo = registry[placaRaw] || registry[placaLimpia] || null;
+
+            const clientePorId = r.clienteId
+                ? clientesRegistrados.find(c => c.id === r.clienteId)
+                : null;
+
+            const nombreClienteRegistro = (r.clienteNombre || r.clienteName || vehiculo?.propietario || '').toString().trim().toLowerCase();
+            const clientePorNombre = (!clientePorId && nombreClienteRegistro && nombreClienteRegistro !== 'cliente general' && nombreClienteRegistro !== 'registro express')
+                ? clientesRegistrados.find(c => (c.name || '').toString().trim().toLowerCase() === nombreClienteRegistro)
+                : null;
+
+            const clientePorPlaca = (!clientePorId && !clientePorNombre && placaRaw)
+                ? clientesRegistrados.find(c => Array.isArray(c.vehiculos) && c.vehiculos.some(p => {
+                    const pUpper = String(p).toUpperCase().trim();
+                    return pUpper === placaRaw || pUpper.replace(/[\s-]/g, '') === placaLimpia;
+                }))
+                : null;
+
+            const esClienteRegistrado = Boolean(clientePorId || clientePorNombre || clientePorPlaca);
+            const esVehiculoFrecuente = Boolean(
+                vehiculo && (
+                    vehiculo.frecuente === true ||
+                    vehiculo.frecuente === 'true' ||
+                    (Array.isArray(vehiculo.historialVisitas) && vehiculo.historialVisitas.length > 1)
+                )
+            );
+            const esMarcaClienteFrecuente = Boolean(
+                (clientePorId && clientePorId.frecuente) ||
+                (clientePorNombre && clientePorNombre.frecuente) ||
+                (clientePorPlaca && clientePorPlaca.frecuente)
+            );
+
+            if (esClienteRegistrado || esVehiculoFrecuente || esMarcaClienteFrecuente) {
                 frecuentes++;
             } else {
                 nuevos++;
