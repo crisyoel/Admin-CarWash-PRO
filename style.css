@@ -1365,21 +1365,29 @@ select.form-control {
 
 /* --- Tarjetas de Registros de Autos --- */
 .record-card {
-    background: var(--white);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
     border-radius: var(--radius);
     padding: 16px;
     margin-bottom: 12px;
     border: 1px solid var(--gray-200);
-    box-shadow: var(--shadow-sm);
+    border-left: none;
+    border-bottom: 4px solid #cbd5e1;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
     position: relative;
     overflow: hidden;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.record-card:active {
+    transform: scale(0.99);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
 }
 .record-card.pending {
-    border-left: 5px solid var(--warning);
-    background: linear-gradient(to right, #fffdfa, var(--white));
+    border-left: none;
+    background: linear-gradient(180deg, #ffffff 0%, #fffdf7 100%);
 }
 .record-card.paid {
-    border-left: 5px solid var(--success);
+    border-left: none;
+    background: linear-gradient(180deg, #ffffff 0%, #f7fefb 100%);
 }
 .record-top {
     display: flex;
@@ -1396,16 +1404,17 @@ select.form-control {
     font-weight: 600;
 }
 .record-client {
-    font-size: 0.80rem;
+    font-size: 0.92rem;
     font-weight: 800;
     color: var(--gray-900);
-    background-color: var(--gray-200);
-    border: 1px solid var(--gray-300);
-    padding: 3px 10px;
-    border-radius: 8px;
-    display: inline-block;
-    box-shadow: var(--shadow-sm);
-    margin-top: 0px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    border-radius: 0;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: none;
+    margin-top: 2px;
 }
 .record-details {
     display: flex;
@@ -1436,6 +1445,69 @@ select.form-control {
     display: flex;
     gap: 6px;
 }
+
+/* Color del vehículo en el borde inferior de la tarjeta */
+.car-color-default {
+    border-bottom-color: #cbd5e1;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 16px -6px rgba(148, 163, 184, 0.35);
+}
+.car-color-blanco {
+    border-bottom-color: #ffffff;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(255, 255, 255, 0.9);
+}
+.car-color-gris {
+    border-bottom-color: #64748b;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 16px -6px rgba(100, 116, 139, 0.40);
+}
+.car-color-negro {
+    border-bottom-color: #0f172a;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(15, 23, 42, 0.45);
+}
+.car-color-rojo {
+    border-bottom-color: #ef4444;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(239, 68, 68, 0.42);
+}
+.car-color-azul {
+    border-bottom-color: #2563eb;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(37, 99, 235, 0.40);
+}
+.car-color-celeste {
+    border-bottom-color: #38bdf8;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(56, 189, 248, 0.42);
+}
+.car-color-verde {
+    border-bottom-color: #16a34a;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(22, 163, 74, 0.40);
+}
+.car-color-verde-agua {
+    border-bottom-color: #14b8a6;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(20, 184, 166, 0.40);
+}
+.car-color-chocolate {
+    border-bottom-color: #92400e;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(146, 64, 14, 0.40);
+}
+.car-color-crema {
+    border-bottom-color: #d6c7a1;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(214, 199, 161, 0.48);
+}
+.car-color-rosado {
+    border-bottom-color: #ec4899;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(236, 72, 153, 0.40);
+}
+.car-color-amarillo {
+    border-bottom-color: #eab308;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(234, 179, 8, 0.42);
+}
+.car-color-naranja {
+    border-bottom-color: #f97316;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(249, 115, 22, 0.42);
+}
+.car-color-morado {
+    border-bottom-color: #8b5cf6;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 8px 18px -6px rgba(139, 92, 246, 0.40);
+}
+
 
 /* --- Etiquetas compactas para servicios y descuentos --- */
 .badge-motor {
