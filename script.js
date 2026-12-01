@@ -4,10 +4,10 @@
    ================================================== */
 
 /* ==================================================
-   CONTROL DE VERSIÓN OFICIAL - VERSIÓN 4.0
+   CONTROL DE VERSIÓN OFICIAL - VERSIÓN 4.1
    ================================================== */
 const STORAGE_KEY = 'admin_carwash_data_v3';
-const SCRIPT_VERSION = 'v4.0-dic2026';
+const SCRIPT_VERSION = 'v4.1-dic2026';
 
 /* ==================================================
    ALERTAS PERSONALIZADAS
