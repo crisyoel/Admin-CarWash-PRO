@@ -4,10 +4,10 @@
    ================================================== */
 
 /* ==================================================
-   CONTROL DE VERSIÓN OFICIAL - VERSIÓN 3.3.9
+   CONTROL DE VERSIÓN OFICIAL - VERSIÓN 4.0
    ================================================== */
 const STORAGE_KEY = 'admin_carwash_data_v3';
-const SCRIPT_VERSION = 'v3.3.9-oct2026';
+const SCRIPT_VERSION = 'v4.0-dic2026';
 
 /* ==================================================
    ALERTAS PERSONALIZADAS
@@ -1483,8 +1483,13 @@ function renderSubList(containerId, searchInputId, filterFn) {
             PICKUP: 'Pickup',
             FORD_RANGER: 'Ford Ranger'
         };
-        const marcaModelo = esExpress ? (etiquetasTipoVehiculo[r.tipoVehiculo] || 'Vehículo') : ([v.marca, v.modelo].filter(Boolean).join(' ') || 'Vehículo');
-        const carColorClass = esExpress ? 'badge-car-default' : getCarColorClass(v.color);
+        const marcaModelo = (
+            esExpress
+                ? (etiquetasTipoVehiculo[r.tipoVehiculo] || 'Vehículo')
+                : ([v.marca, v.modelo].filter(Boolean).join(' ') || 'Vehículo')
+        ).toUpperCase();
+
+        const carColorClass = esExpress ? 'car-color-default' : getCarColorClass(v.color).replace('badge-car-', 'car-color-');
         const iconoFrecuente = !esExpress && v.frecuente ? '<i class="fa-solid fa-star" style="color: #f59e0b; margin-right: 4px;"></i>' : '';
 
         const esFuera = r.pista === 'Fuera';
@@ -1549,9 +1554,9 @@ function renderSubList(containerId, searchInputId, filterFn) {
             : `<div class="record-plate"><i class="fa-solid fa-car"></i> ${r.auto}</div>`;
 
         c.innerHTML += `
-            <div class="record-card ${ok?'paid':'pending'}" ${accionCard} style="${esExpress ? '' : 'cursor: pointer;'}" ${tituloCard}>
+                        <div class="record-card ${ok?'paid':'pending'} ${carColorClass}" ${accionCard} style="${esExpress ? '' : 'cursor: pointer;'}" ${tituloCard}>
                 <div class="record-top">
-                    <div class="record-client ${carColorClass}">${iconoFrecuente}${marcaModelo}</div>
+                    <div class="record-client">${iconoFrecuente}${marcaModelo}</div>
                     ${identificadorCard}
                 </div>
                 <div class="record-details" style="display: flex; flex-direction: column; gap: 4px;">
