@@ -1714,10 +1714,7 @@ function openModalYappy() {
         .sort((a, b) => {
             const tiempoA = Number(a.horaCobroAt) || 0;
             const tiempoB = Number(b.horaCobroAt) || 0;
-
-            if (tiempoB !== tiempoA) {
-                return tiempoB - tiempoA;
-            }
+            if (tiempoB !== tiempoA) return tiempoB - tiempoA;
 
             const idNumA = Number(String(a.id || '').replace(/\D+/g, '')) || 0;
             const idNumB = Number(String(b.id || '').replace(/\D+/g, '')) || 0;
@@ -1748,15 +1745,14 @@ function openModalYappy() {
             const mServicioNeto = Math.max(0, mMontoBruto - mDescuento);
             const mPropina = Math.max(0, parseFloat(r.propina || 0));
 
-            // Sin propinas: en mixto toma la parte Yappy; en Yappy toma el servicio neto
+            // Mismo cálculo que la tarjeta Yappy de Inicio
             const mTotal = esMixto
                 ? Math.max(0, parseFloat(r.montoYappyMixto) || 0)
-                : mServicioNeto;
+                : mServicioNeto + mPropina;
 
             const horaMostrar = r.horaCobro || r.hora || r.horaIngreso || 'N/A';
 
             totalYappySum += mTotal;
-
             if (r.yappyVerificado) {
                 totalVerificadosSum += mTotal;
             }
@@ -1798,9 +1794,7 @@ function openModalYappy() {
     if (verificadosEl) verificadosEl.textContent = `$${totalVerificadosSum.toFixed(2)}`;
 
     modal.classList.remove('is-hidden', 'display-none', 'yappy-closing');
-
     void modal.offsetWidth;
-
     modal.classList.add('open');
 }
 function closeModalYappy() {
