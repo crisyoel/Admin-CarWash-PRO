@@ -1699,18 +1699,33 @@ function openModalYappy() {
 
     const registros = appData?.registros || appData?.autos || [];
 
-    const pagosYappy = registros.filter(r => {
-        const fp = (r.formaPago || r.metodoPago || '').toLowerCase();
-        const est = (r.estadoPago || r.estado || '').toLowerCase();
-        const montoYappyMixto = Math.max(0, parseFloat(r.montoYappyMixto) || 0);
+    const pagosYappy = registros
+        .filter(r => {
+            const fp = (r.formaPago || r.metodoPago || '').toLowerCase();
+            const est = (r.estadoPago || r.estado || '').toLowerCase();
+            const montoYappyMixto = Math.max(0, parseFloat(r.montoYappyMixto) || 0);
 
-        // Incluye pagos completos por Yappy y la fracción Yappy de pagos mixtos.
-        const tieneMontoYappy = fp === 'yappy' || fp === 'yape' ||
-            (fp === 'mixto' && montoYappyMixto > 0);
+            // Incluye pagos completos por Yappy y la fracción Yappy de pagos mixtos.
+            const tieneMontoYappy = fp === 'yappy' || fp === 'yape' ||
+                (fp === 'mixto' && montoYappyMixto > 0);
 
-        return tieneMontoYappy &&
-            (est === 'pagado' || est === 'completado' || est === 'cobrado');
-    });
+            return tieneMontoYappy &&
+                (est === 'pagado' || est === 'completado' || est === 'cobrado');
+        })
+        .sort((a, b) => {
+            const tiempoA = Number(a.horaCobroAt) || 0;
+            const tiempoB = Number(b.horaCobroAt) || 0;
+
+            // Más reciente cobrado arriba; más antiguo hacia abajo
+            if (tiempoB !== tiempoA) {
+                return tiempoB - tiempoA;
+            }
+
+            // Respaldo si algún registro antiguo no tiene horaCobroAt
+            const idNumA = Number(String(a.id || '').replace(/\D+/g, '')) || 0;
+            const idNumB = Number(String(b.id || '').replace(/\D+/g, '')) || 0;
+            return idNumB - idNumA;
+        });
 
     let totalYappySum = 0;
     let totalVerificadosSum = 0;
@@ -1733,8 +1748,6 @@ function openModalYappy() {
             const esMixto = (r.formaPago || r.metodoPago || '').toLowerCase() === 'mixto';
             const mMonto = parseFloat(r.monto || r.precio || 0);
             const mPropina = parseFloat(r.propina || 0);
-            // En pagos mixtos, Yappy solo recibe la fracción registrada en montoYappyMixto.
-            // Se mantiene igual que el cálculo del resumen de caja.
             const mTotal = esMixto
                 ? Math.max(0, parseFloat(r.montoYappyMixto) || 0)
                 : mMonto + mPropina;
@@ -1784,7 +1797,6 @@ function openModalYappy() {
 
     modal.classList.remove('is-hidden', 'display-none', 'yappy-closing');
 
-    // Permite que el navegador aplique primero el estado inicial.
     void modal.offsetWidth;
 
     modal.classList.add('open');
@@ -3374,6 +3386,7 @@ function confirmarPagoMixto() {
 
     // ⏰ AQUÍ CAPTURAMOS LA HORA EXACTA DEL COBRÓ MIXTO (Igual que en los pagos puros de Yape)
     r.horaCobro = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    r.horaCobroAt = Date.now();
 
     closePaymentModal();
 
