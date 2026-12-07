@@ -2082,7 +2082,7 @@ function updateUI() {
 
     const hoy = new Date().toLocaleDateString();
     const descuentosClientesHoy = appData.registros
-        .filter(r => r.fecha === hoy && (parseFloat(r.descuento) || 0) > 0)
+        .filter(r => esFechaDeHoy(r.fecha) && (parseFloat(r.descuento) || 0) > 0)
         .map(r => ({
             nombre: r.clienteNombre || r.clienteName || 'Cliente',
             monto: Math.min(
@@ -2092,7 +2092,7 @@ function updateUI() {
         }));
 
     const salidasAdminHoy = appData.gastos
-        .filter(g => (g.tipoMovimiento || 'GENERAL') === 'ADMIN' && (!g.fecha || g.fecha === hoy))
+        .filter(g => esSalidaAdministracion(g) && (!g.fecha || esFechaDeHoy(g.fecha)))
         .map(g => ({
             nombre: g.concepto || 'Administración',
             monto: Math.max(0, parseFloat(g.monto) || 0)
@@ -2599,6 +2599,41 @@ function switchMovimientoTab(tabType) {
     }
 }
 
+// Compara fechas del mismo día aunque los datos sincronizados vengan
+// de un dispositivo que utilice otro formato regional (dd/mm o mm/dd).
+function esFechaDeHoy(fecha) {
+    if (!fecha) return false;
+    const hoy = new Date();
+    const formatosHoy = new Set([
+        hoy.toLocaleDateString(),
+        hoy.toLocaleDateString('en-US'),
+        hoy.toLocaleDateString('es-PA'),
+        hoy.toISOString().slice(0, 10)
+    ]);
+    const valor = String(fecha).trim();
+    if (formatosHoy.has(valor)) return true;
+
+    // Fechas numéricas: admite YYYY-MM-DD, DD/MM/YYYY y MM/DD/YYYY.
+    const partes = valor.match(/^(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4})$/);
+    if (partes) {
+        const a = Number(partes[1]), b = Number(partes[2]), c = Number(partes[3]);
+        const y = hoy.getFullYear(), m = hoy.getMonth() + 1, d = hoy.getDate();
+        if (partes[1].length === 4) return a === y && b === m && c === d;
+        return c === y && ((a === d && b === m) || (a === m && b === d));
+    }
+
+    const fechaParseada = new Date(valor);
+    return !Number.isNaN(fechaParseada.getTime()) &&
+        fechaParseada.getFullYear() === hoy.getFullYear() &&
+        fechaParseada.getMonth() === hoy.getMonth() &&
+        fechaParseada.getDate() === hoy.getDate();
+}
+
+function esSalidaAdministracion(g) {
+    const tipo = String(g?.tipoMovimiento || 'GENERAL').trim().toUpperCase();
+    return tipo === 'ADMIN' || tipo === 'ADMINISTRACION' || tipo === 'ADMINISTRACIÓN';
+}
+
 let descuentosTickerTimer = null;
 
 function actualizarTickerDescuentos() {
@@ -2607,7 +2642,7 @@ function actualizarTickerDescuentos() {
 
     const hoy = new Date().toLocaleDateString();
     const descuentosClientes = appData.registros
-        .filter(r => r.fecha === hoy && (parseFloat(r.descuento) || 0) > 0)
+        .filter(r => esFechaDeHoy(r.fecha) && (parseFloat(r.descuento) || 0) > 0)
         .map(r => ({
             nombre: r.clienteNombre || r.clienteName || 'Cliente',
             monto: Math.min(
@@ -2617,7 +2652,7 @@ function actualizarTickerDescuentos() {
         }));
 
     const salidasAdmin = appData.gastos
-        .filter(g => (g.tipoMovimiento || 'GENERAL') === 'ADMIN' && (!g.fecha || g.fecha === hoy))
+        .filter(g => esSalidaAdministracion(g) && (!g.fecha || esFechaDeHoy(g.fecha)))
         .map(g => ({
             nombre: g.concepto || 'Administración',
             monto: Math.max(0, parseFloat(g.monto) || 0)
@@ -3419,7 +3454,7 @@ function abrirModalDescuentos() {
     let modal = document.getElementById(modalId);
 
     const descuentosClientes = (appData.registros || [])
-        .filter(r => r.fecha === hoy && (parseFloat(r.descuento) || 0) > 0)
+        .filter(r => esFechaDeHoy(r.fecha) && (parseFloat(r.descuento) || 0) > 0)
         .map(r => ({
             categoria: 'Descuento de lavado',
             icono: 'fa-car-side',
@@ -3432,7 +3467,7 @@ function abrirModalDescuentos() {
         }));
 
     const gastosHoy = (appData.gastos || [])
-        .filter(g => !g.fecha || g.fecha === hoy);
+        .filter(g => !g.fecha || esFechaDeHoy(g.fecha));
 
     const salidasAdmin = gastosHoy
         .filter(g => (g.tipoMovimiento || 'GENERAL') === 'ADMIN')
