@@ -368,6 +368,32 @@ function getMontoCobro(r) {
     const propina = Math.max(0, parseFloat(r?.propina) || 0);
     return Math.max(0, monto - descuento) + propina;
 }
+
+// Importe que realmente corresponde a Yappy, compartido por el resumen y el modal.
+function getMontoYappy(r) {
+    const metodo = String(r?.formaPago || r?.metodoPago || '').trim().toLowerCase();
+    if (metodo === 'mixto') {
+        return Math.max(0, parseFloat(r?.montoYappyMixto) || 0);
+    }
+    if (metodo === 'yappy' || metodo === 'yape') {
+        return getMontoCobro(r); // Incluye descuento y propina con el mismo criterio de Caja.
+    }
+    return 0;
+}
+
+// Orden cronológico por momento del cobro (no por hora de registro del vehículo).
+function getFechaOrdenPago(r) {
+    const cobroAt = Number(r?.horaCobroAt);
+    if (Number.isFinite(cobroAt) && cobroAt > 0) return cobroAt;
+
+    // Compatibilidad con cobros antiguos que guardaban horaCobro, pero no horaCobroAt.
+    const fechaHoraCobro = r?.fecha && r?.horaCobro
+        ? Date.parse(`${r.fecha} ${r.horaCobro}`)
+        : NaN;
+    if (Number.isFinite(fechaHoraCobro)) return fechaHoraCobro;
+
+    return Number(r?.registroAt) || 0;
+}
 function calculateGlobalTotals() {
     const ganadoPorLavador = {}, propinasPorLavador = {}, totalLavadorConPropina = {}, autosPorLavador = {}, adminBrutoPorLavador = {};
     let totalLav = 0, totalProp = 0, totalAdminBruto = 0, totalSub = 0;
@@ -1680,7 +1706,9 @@ function registrarPagoModal(id, metodo) {
     r.formaPago = metodo;
 
     // AQUÍ SE GUARDA LA HORA EXACTA DEL CLIC EN HORACOBRO
-    r.horaCobro = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); r.horaCobroAt = Date.now(); r.horaCobroAt = Date.now();
+    const fechaCobro = new Date();
+    r.horaCobro = fechaCobro.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    r.horaCobroAt = fechaCobro.getTime();
 
     closePaymentModal();
     saveData();
@@ -1701,25 +1729,12 @@ function openModalYappy() {
 
     const pagosYappy = registros
         .filter(r => {
-            const fp = (r.formaPago || r.metodoPago || '').toLowerCase();
-            const est = (r.estadoPago || r.estado || '').toLowerCase();
-            const montoYappyMixto = Math.max(0, parseFloat(r.montoYappyMixto) || 0);
-
-            const tieneMontoYappy = fp === 'yappy' || fp === 'yape' ||
-                (fp === 'mixto' && montoYappyMixto > 0);
-
-            return tieneMontoYappy &&
-                (est === 'pagado' || est === 'completado' || est === 'cobrado');
+            const estado = String(r.estadoPago || r.estado || '').trim().toLowerCase();
+            return getMontoYappy(r) > 0 &&
+                (estado === 'pagado' || estado === 'completado' || estado === 'cobrado');
         })
-        .sort((a, b) => {
-            const tiempoA = Number(a.horaCobroAt) || 0;
-            const tiempoB = Number(b.horaCobroAt) || 0;
-            if (tiempoB !== tiempoA) return tiempoB - tiempoA;
-
-            const idNumA = Number(String(a.id || '').replace(/\D+/g, '')) || 0;
-            const idNumB = Number(String(b.id || '').replace(/\D+/g, '')) || 0;
-            return idNumB - idNumA;
-        });
+        // El más reciente según el instante del COBRO siempre queda arriba.
+        .sort((a, b) => getFechaOrdenPago(b) - getFechaOrdenPago(a));
 
     let totalYappySum = 0;
     let totalVerificadosSum = 0;
@@ -1739,25 +1754,20 @@ function openModalYappy() {
         }
     } else {
         pagosYappy.forEach(r => {
-            const esMixto = (r.formaPago || r.metodoPago || '').toLowerCase() === 'mixto';
-            const mMontoBruto = Math.max(0, parseFloat(r.monto || r.precio || 0));
-            const mDescuento = Math.min(mMontoBruto, Math.max(0, parseFloat(r.descuento) || 0));
-            const mServicioNeto = Math.max(0, mMontoBruto - mDescuento);
-            const mPropina = Math.max(0, parseFloat(r.propina || 0));
-
-            // Mismo cálculo que la tarjeta Yappy de Inicio
-            const mTotal = esMixto
-                ? Math.max(0, parseFloat(r.montoYappyMixto) || 0)
-                : mServicioNeto + mPropina;
-
+            const esMixto = String(r.formaPago || r.metodoPago || '').trim().toLowerCase() === 'mixto';
+            const mMonto = Math.max(0, parseFloat(r.monto || r.precio || 0));
+            const mPropina = Math.max(0, parseFloat(r.propina) || 0);
+            // El modal utiliza exactamente el mismo cálculo que el total Yappy de la pantalla principal.
+            const mTotal = getMontoYappy(r);
             const horaMostrar = r.horaCobro || r.hora || r.horaIngreso || 'N/A';
 
             totalYappySum += mTotal;
+
             if (r.yappyVerificado) {
                 totalVerificadosSum += mTotal;
             }
 
-            const mServicioInt = Math.floor(mServicioNeto);
+            const mMontoInt = Math.floor(mMonto);
             const mPropinaInt = Math.floor(mPropina);
 
             const item = document.createElement('div');
@@ -1772,7 +1782,7 @@ function openModalYappy() {
                         ${esMixto
                             ? `<span class="yappy-item-desglose">Pago mixto · Yappy: $${mTotal.toFixed(2)}</span>`
                             : mPropina > 0
-                                ? `<span class="yappy-item-desglose">Serv: $${mServicioInt} <i class="fa-solid fa-coins" style="margin-left:4px; margin-right:2px; color:#94a3b8;"></i>$${mPropinaInt}</span>`
+                                ? `<span class="yappy-item-desglose">Serv: $${mMontoInt} <i class="fa-solid fa-coins" style="margin-left:4px; margin-right:2px; color:#94a3b8;"></i>$${mPropinaInt}</span>`
                                 : `<span class="yappy-item-desglose">${r.modelo || r.tipoVehiculo || 'Lavado General'}</span>`}
                         <span class="yappy-item-hora"><i class="fa-regular fa-clock"></i> ${horaMostrar}</span>
                     </div>
@@ -1794,7 +1804,10 @@ function openModalYappy() {
     if (verificadosEl) verificadosEl.textContent = `$${totalVerificadosSum.toFixed(2)}`;
 
     modal.classList.remove('is-hidden', 'display-none', 'yappy-closing');
+
+    // Permite que el navegador aplique primero el estado inicial.
     void modal.offsetWidth;
+
     modal.classList.add('open');
 }
 function closeModalYappy() {
@@ -2046,15 +2059,15 @@ function updateUI() {
             const ingresoRealServicio = Math.max(0, mTotalTransaccion - propina);
             cobrado += ingresoRealServicio;
 
-            // Formas de Pago: Manejo de Efectivo, Yappy y Pago Mixto / Fraccionado
-            if (r.formaPago === 'Efectivo') {
+            // Formas de Pago: Efectivo, Yappy/Yape y pago mixto.
+            const metodoPago = String(r.formaPago || r.metodoPago || '').trim().toLowerCase();
+            if (metodoPago === 'efectivo') {
                 efectivo += mTotalTransaccion;
-            } else if (r.formaPago === 'Yappy') {
-                yappy += mTotalTransaccion;
-            } else if (r.formaPago === 'Mixto') {
-                // Sumamos la porción fraccionada correspondiente a cada medio
-                efectivo += (parseFloat(r.montoEfectivoMixto) || 0);
-                yappy += (parseFloat(r.montoYappyMixto) || 0);
+            } else if (metodoPago === 'mixto') {
+                efectivo += Math.max(0, parseFloat(r.montoEfectivoMixto) || 0);
+                yappy += getMontoYappy(r);
+            } else if (metodoPago === 'yappy' || metodoPago === 'yape') {
+                yappy += getMontoYappy(r);
             }
         }
     });
@@ -3381,8 +3394,9 @@ function confirmarPagoMixto() {
     r.propina = propina;
 
     // ⏰ AQUÍ CAPTURAMOS LA HORA EXACTA DEL COBRÓ MIXTO (Igual que en los pagos puros de Yape)
-    r.horaCobro = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    r.horaCobroAt = Date.now();
+    const fechaCobro = new Date();
+    r.horaCobro = fechaCobro.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    r.horaCobroAt = fechaCobro.getTime();
 
     closePaymentModal();
 
