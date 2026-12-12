@@ -312,6 +312,9 @@ const TARIFA_MATRIZ = {
         'Fuera': 7.00,
         'Interior': 5.00,
         'Motor': 10.00
+    },
+    'MOTO': {
+        'completa': 4.00,
     }
 };
 
@@ -1507,7 +1510,8 @@ function renderSubList(containerId, searchInputId, filterFn) {
             CAMIONETA_MEDIANA: 'Camioneta Mediana',
             CAMIONETA_GRANDE: 'Camioneta Grande',
             PICKUP: 'Pickup',
-            FORD_RANGER: 'Ford Ranger'
+            FORD_RANGER: 'Ford Ranger',
+            MOTO: 'Moto'
         };
         const marcaModelo = (
             esExpress
