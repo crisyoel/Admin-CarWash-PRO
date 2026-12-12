@@ -522,6 +522,7 @@ function getDefaultData() {
 
 let appData = loadData();
 let montoModificadoManual = false;
+let expressMontoModificadoManual = false;
 
 /* ==================================================
    SECCIÓN: CARGA Y GUARDADO DE DATOS
@@ -810,6 +811,14 @@ function switchAutoTab(tab) {
 }
 
     renderRecordsList();
+}
+function onExpressConfigChange() {
+    expressMontoModificadoManual = false;
+    actualizarPrecioExpress();
+}
+
+function onExpressMontoManualInput() {
+    expressMontoModificadoManual = true;
 }
 
 // Cambio de Sub-pestañas en Formulario
@@ -1100,6 +1109,7 @@ function marcarFueraDePista(id) {
    SECCIÓN: REGISTRO DE AUTOS Y RENDERS
    ================================================== */
 function actualizarPrecioExpress() {
+    if (expressMontoModificadoManual) return;
     const tipo = document.getElementById('expressTipoVehiculo')?.value || 'SEDAN';
     const servicio = document.getElementById('expressTipoLavado')?.value || 'Completo';
     const input = document.getElementById('expressMonto');
