@@ -2431,17 +2431,13 @@ body.custom-select-open {
 .custom-select-close {
     width: 34px;
     height: 34px;
-    padding: 0;
+    padding-bottom: 6px;
     border: none;
     border-radius: 50%;
     background: var(--gray-100);
     color: var(--gray-700);
-    font-size: 1.25rem;
+    font-size: 1.35rem;
     line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
 }
 .custom-select-options {
     padding: 8px 10px;
