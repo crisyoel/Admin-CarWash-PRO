@@ -607,18 +607,21 @@
                             </div>
 
                             <!-- TIPO DE LAVADO -->
-                            <div class="form-group">
-                               <select class="form-control" id="expressTipoLavado" data-select-title="Tipo de Lavado" onchange="onExpressConfigChange()">
-                                  <option value="Completo" selected>Completo</option>
-                                  <option value="Sencillo">Sencillo</option>
-                                  <option value="Fuera">Por Fuera</option>
-                                  <option value="Interior">Interior</option>
-                               </select>
+<div class="form-group">
+    <select class="form-control" id="expressTipoLavado" data-select-title="Tipo de Lavado" onchange="onExpressConfigChange()">
+        <option value="Completo" selected>Completo</option>
+        <option value="Sencillo">Sencillo</option>
+        <option value="Fuera">Por Fuera</option>
+        <option value="Interior">Interior</option>
+    </select>
+</div>
 
-                            <label class="servicio-motor-card servicio-motor-card-express">
-                             <span class="servicio-motor-icon">
-                               <i class="fa-solid fa-gears"></i>
-                             </span>
+<!-- SERVICIO ADICIONAL MOTOR EN EXPRESS -->
+<div class="form-group" onclick="event.stopPropagation()">
+    <label class="servicio-motor-card servicio-motor-card-express" onclick="event.stopPropagation()">
+        <span class="servicio-motor-icon">
+            <i class="fa-solid fa-gears"></i>
+        </span>
 
         <span class="servicio-motor-info">
             <span class="servicio-motor-title">
@@ -632,7 +635,7 @@
 
         <span class="servicio-motor-action">
             <strong>$10</strong>
-            <input type="checkbox" id="expressServicioMotor" onchange="onExpressConfigChange()">
+            <input type="checkbox" id="expressServicioMotor" onchange="onExpressConfigChange()" onclick="event.stopPropagation()">
         </span>
     </label>
 </div>
