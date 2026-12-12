@@ -306,13 +306,14 @@ const TARIFA_MATRIZ = {
         'Motor': 10.00
     },
 
-    'FORD_RANGER': {
+    'EXCLUSIVO': {
         'Completo': 10.00,
         'Sencillo': 9.00,
         'Fuera': 7.00,
         'Interior': 5.00,
         'Motor': 10.00
     },
+  
     'MOTO': {
         'completo': 4.00
     }
@@ -1510,7 +1511,7 @@ function renderSubList(containerId, searchInputId, filterFn) {
             CAMIONETA_MEDIANA: 'Camioneta Mediana',
             CAMIONETA_GRANDE: 'Camioneta Grande',
             PICKUP: 'Pickup',
-            FORD_RANGER: 'Ford Ranger',
+            EXCLUSIVO: 'Exclusivo',
             MOTO: 'Moto'
         };
         const marcaModelo = (
