@@ -314,7 +314,7 @@ const TARIFA_MATRIZ = {
         'Motor': 10.00
     },
     'MOTO': {
-        'completa': 4.00,
+        'completo': 4.00
     }
 };
 
