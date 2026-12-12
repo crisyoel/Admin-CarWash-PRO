@@ -608,28 +608,44 @@
 
                             <!-- TIPO DE LAVADO -->
                             <div class="form-group">
-                                <select class="form-control" id="expressTipoLavado" data-select-title="Tipo de Lavado" onchange="actualizarPrecioExpress()">
-                                    <option value="Completo" selected>Completo</option>
-                                    <option value="Sencillo">Sencillo</option>
-                                    <option value="Fuera">Por Fuera</option>
-                                    <option value="Interior">Interior</option>
-                                </select>
+                               <select class="form-control" id="expressTipoLavado" data-select-title="Tipo de Lavado" onchange="onExpressConfigChange()">
+                                  <option value="Completo" selected>Completo</option>
+                                  <option value="Sencillo">Sencillo</option>
+                                  <option value="Fuera">Por Fuera</option>
+                                  <option value="Interior">Interior</option>
+                               </select>
 
-                                <label class="servicios-opcion mt-10" onclick="event.stopPropagation()">
-                                    <input type="checkbox" id="expressServicioMotor" onchange="actualizarPrecioExpress()" onclick="event.stopPropagation()">
-                                    Lavado de Motor <span class="text-bold">$10</span>
-                                </label>
-                            </div>
+                            <label class="servicio-motor-card servicio-motor-card-express">
+                             <span class="servicio-motor-icon">
+                               <i class="fa-solid fa-gears"></i>
+                             </span>
 
-                            <!-- LAVADOR -->
-                            <div class="form-group">
-                                <select class="form-control" id="expressLavador" data-select-title="Seleccionar Lavador"></select>
-                            </div>
+        <span class="servicio-motor-info">
+            <span class="servicio-motor-title">
+                Lavado de Motor
+                <small>ADICIONAL</small>
+            </span>
+            <span class="servicio-motor-description">
+                Limpieza extra para el motor
+            </span>
+        </span>
 
-                            <!-- PRECIO AUTOMÁTICO -->
-                            <div class="form-group">
-                                <input type="text" class="form-control" id="expressMonto" placeholder="$0.00" readonly>
-                            </div>
+        <span class="servicio-motor-action">
+            <strong>$10</strong>
+            <input type="checkbox" id="expressServicioMotor" onchange="onExpressConfigChange()">
+        </span>
+    </label>
+</div>
+
+<!-- LAVADOR -->
+<div class="form-group">
+    <select class="form-control" id="expressLavador" data-select-title="Seleccionar Lavador"></select>
+</div>
+
+<!-- PRECIO (AUTOMÁTICO O MANUAL) -->
+<div class="form-group">
+    <input type="text" inputmode="decimal" class="form-control express-monto-input" id="expressMonto" placeholder="$0.00" oninput="onExpressMontoManualInput()">
+</div>
 
                         </div>
 
