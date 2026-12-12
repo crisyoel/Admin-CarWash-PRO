@@ -2431,12 +2431,17 @@ body.custom-select-open {
 .custom-select-close {
     width: 34px;
     height: 34px;
+    padding: 0;
     border: none;
     border-radius: 50%;
     background: var(--gray-100);
     color: var(--gray-700);
-    font-size: 1.35rem;
+    font-size: 1.25rem;
     line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
 }
 .custom-select-options {
     padding: 8px 10px;
@@ -3397,7 +3402,8 @@ body.custom-select-open {
     margin: 12px 0 0;
 }
 
-.express-monto-input {
+.express-monto-input,
+#recordMonto {
     font-weight: 800;
     color: var(--primary-dark);
 }
