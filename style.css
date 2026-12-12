@@ -3391,3 +3391,13 @@ body.custom-select-open {
     .home-lavador-meta { grid-template-columns: 1fr; }
     .home-lavador-dialog { max-height: 86vh; }
 }
+
+/* Ajuste de tarjeta de motor y monto editable en Registro Express */
+.servicio-motor-card-express {
+    margin: 12px 0 0;
+}
+
+.express-monto-input {
+    font-weight: 800;
+    color: var(--primary-dark);
+}
